@@ -29,11 +29,24 @@ filegroup(
     urls = ["https://commondatastorage.googleapis.com/chrome-linux-sysroot/toolchain/2202c161310ffde63729f29d27fe7bb24a0bc540/debian_stretch_amd64_sysroot.tar.xz"],
 )
 
-bazel_dep(name = "toolchains_llvm", version = "1.2.0")
+bazel_dep(name = "rules_cc", version = "0.2.31")
+bazel_dep(name = "toolchains_llvm", version = "1.15.0")
 
 llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm")
 llvm.toolchain(
-    llvm_version = "18.1.8",
+    extra_llvm_distribution_files = [
+        "@toolchains_llvm//toolchain/distributions:hermetic_llvm.jsonc",
+    ],
+    linker = {
+        "darwin-aarch64": "auto",
+        "darwin-x86_64": "auto",
+    },
+    llvm_version = "23.1.6",
+    stdlib = {
+        "linux-aarch64": "stdc++",
+        "linux-x86_64": "stdc++",
+    },
+    use_builtin_llvm_distributions = False,
 )
 llvm.sysroot(
     label = "@sysroot_linux_x86_64",
